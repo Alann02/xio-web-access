@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XIO WEB ACCESS</title>
+<style>
+body{font-family:Arial;background:#101827;color:white;padding:20px}
+.card{max-width:420px;margin:30px auto;background:#1d2a3d;padding:25px;border-radius:18px}
+button{width:100%;padding:15px;margin:8px 0;border:0;border-radius:9px;font-size:16px;cursor:pointer}
+.primary{background:#1677ff;color:white}
+.secondary{background:#394b62;color:white}
+p{line-height:1.6}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>XIO WEB ACCESS</h2>
+<h3>🎁 Byenveni!</h3>
+<p>Ou envite patisipe nan yon demonstrasyon koneksyon entènèt.</p>
+<p><b>Konfidansyalite:</b> Okenn aksè pa fèt san pèmisyon ou. Ou chwazi sa ou vle pataje.</p>
+
+<button class="primary" id="share">Pataje ak zanmi</button>
+<button class="secondary" id="location">Pataje lokalizasyon mwen</button>
+<button class="secondary" id="screen">Pataje ekran mwen</button>
+<p id="status">Pa gen sesyon aktif.</p>
+<button class="secondary" id="stop">Sispann sesyon</button>
+</div>
+
+<script>
+let activeStream = null;
+const status = document.getElementById("status");
+
+document.getElementById("share").onclick = async () => {
+  try {
+    await navigator.share({
+      title: "XIO WEB ACCESS",
+      text: "Dekouvri demonstrasyon XIO WEB ACCESS la.",
+      url: location.href
+    });
+    status.textContent = "Meni pataj la ouvri.";
+  } catch(e) {
+    status.textContent = "Pataj anile oswa pa disponib.";
+  }
+};
+
+document.getElementById("location").onclick = () => {
+  navigator.geolocation.getCurrentPosition(
+    p => status.textContent =
+      "Lokalizasyon ou pataje: " +
+      p.coords.latitude.toFixed(4) + ", " +
+      p.coords.longitude.toFixed(4),
+    () => status.textContent = "Pèmisyon lokalizasyon pa akòde."
+  );
+};
+
+document.getElementById("screen").onclick = async () => {
+  try {
+    activeStream = await navigator.mediaDevices.getDisplayMedia({video:true});
+    status.textContent = "Pataj ekran an aktif.";
+    activeStream.getVideoTracks()[0].onended = () => {
+      status.textContent = "Pataj ekran fini.";
+    };
+  } catch(e) {
+    status.textContent = "Pataj ekran an pa aktive.";
+  }
+};
+
+document.getElementById("stop").onclick = () => {
+  if(activeStream) {
+    activeStream.getTracks().forEach(t => t.stop());
+    activeStream = null;
+  }
+  status.textContent = "Sesyon an fini.";
+};
+</script>
+</body>
+</html>
